@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 2,
+  "id": "rename-branch",
+  "name": "Rename Branch",
+  "version": "0.1.0",
+  "description": "GitHub の Issue からワークスペースを作ると、Claude Sonnet が Issue を読み、ブランチ名を fix/123-login-error のような形に変更します。自分で決めたブランチ名は変更しません。",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "notifications:show" }
+  ],
+  "contributes": {
+    "events": [{ "on": "workspace.created" }],
+    "hooks": [{ "event": "workspace.create.before" }]
+  }
+}
