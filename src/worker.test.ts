@@ -208,6 +208,12 @@ test('keeps the branch of a workspace that was restored rather than created', as
   assertLeftAlone('me/issue-123')
 })
 
+test('does not take a restored workspace for one created earlier under the same name', async () => {
+  await request()
+  await report()
+  assert.equal(await report('me/issue-123-2'), 'me/issue-123-2')
+})
+
 test('keeps the branch of a workspace on another machine', async () => {
   await request()
   assert.equal(await report('me/issue-123', { hostId: 'ssh:box' }), 'me/issue-123')
@@ -269,13 +275,21 @@ test('makes a valid, short branch name of any subject', async () => {
 })
 
 test('keeps the branch and says why when Sonnet gives no usable name', async () => {
-  const answers = [{ type: 'main', slug: 'login' }, { type: 'fix', slug: '修正' }, { type: 'fix' }]
+  const answers = [{ type: 'hotfix', slug: 'login' }, { type: 'fix', slug: '修正' }, { type: 'fix' }]
   for (const [i, answer] of answers.entries()) {
     sonnet(answer)
     await request({ name: `work-${i}` })
     assert.equal(await report(`me/work-${i}`), `me/work-${i}`)
     assert.equal(notified().length, i + 1)
   }
+})
+
+test('shows what Sonnet said when it was not a name', async () => {
+  script('claude', ['echo "I cannot help with that."'])
+  await request()
+  assert.equal(await report(), 'me/issue-123')
+  assert.equal(notified().length, 1)
+  assert.match(notified()[0].body, /I cannot help with that\./)
 })
 
 test('keeps the branch and says why when Claude fails', async () => {
@@ -294,8 +308,21 @@ test('keeps the branch and says why when the issue cannot be read', async () => 
   await request()
   assert.equal(await report(), 'me/issue-123')
   assert.equal(notified().length, 1)
-  assert.match(notified()[0].body, /Could not resolve to an issue/)
+  assert.equal(notified()[0].body, 'me/issue-123: GraphQL: Could not resolve to an issue')
   assert.ok(!existsSync(join(dir, 'claude.args')))
+})
+
+test('keeps the branch and says why when Git refuses the name, then goes on', async () => {
+  // Git stores branches as files, so none can be named `fix/...` beside this one.
+  git('branch', 'fix')
+  await request()
+  assert.equal(await report(), 'me/issue-123')
+  assert.equal(notified().length, 1)
+  assert.match(notified()[0].body, /refs\/heads\/fix/)
+
+  sonnet({ type: 'docs', slug: 'login-help' })
+  await request()
+  assert.equal(await report('me/issue-123-2'), 'docs/123-login-help')
 })
 
 test('survives Claude giving up at length before it has read a long issue', async () => {
