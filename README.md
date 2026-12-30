@@ -25,9 +25,11 @@ GitHub の Issue からワークスペースを作ると、Claude Sonnet が Iss
 ## 必要なもの
 
 - macOS
-- Orca 1.4.248 以降
+- Orca 1.4.324 以降
 - [GitHub CLI](https://cli.github.com/)（`gh auth login` でログイン済みであること）
-- [Claude Code](https://code.claude.com/docs)（ログイン済みであること。2.1.352 で確認しています）
+- [Claude Code](https://code.claude.com/docs) 2.1.169 以降（ログイン済みであること。動作は 2.1.352 で確認しています）
+
+`GH_TOKEN` や `ANTHROPIC_API_KEY` などの環境変数による認証は使えません。Orca がプラグインに渡さないためです。
 
 ## インストール
 

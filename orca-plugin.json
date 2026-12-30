@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "GitHub の Issue からワークスペースを作ると、Claude Sonnet が Issue を読み、ブランチ名を fix/123-login-error のような形に変更します。自分で決めたブランチ名は変更しません。",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.324"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
